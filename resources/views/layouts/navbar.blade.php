@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>FoodStore</title>
-    @vite('resources/js/app.js')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
@@ -710,8 +710,8 @@
                 <span>About</span>
             </a>
             @endif
-            @if(!$isAdmin && $userStore)
-                @if($activeRole === 'store')
+            @if($userStore && ($isAdmin || $activeRole === 'user' || $activeRole === 'store'))
+                @if($isAdmin || $activeRole === 'store')
                     <a href="{{ $storeIsApproved ? route('storedashboard') : route('store.create') }}" class="phone-nav-link" aria-label="{{ $storeIsApproved ? 'Store dashboard' : 'Store application' }}">
                         <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18l-1.5-6h-15L3 10Zm1 0v10h16V10M9 20v-6h6v6" />
@@ -931,7 +931,14 @@
             window.addEventListener('load', hidePageLoader, { once: true });
         }
 
-        document.addEventListener('click', function () {
+        document.addEventListener('click', function (event) {
+            const target = event.target;
+            if (!(target instanceof Element) || target.closest('form')) return;
+
+            const link = target.closest('a[href]');
+            if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+            if (link.origin !== window.location.origin) return;
+
             showPageLoader();
         });
 
